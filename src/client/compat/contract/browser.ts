@@ -1,8 +1,8 @@
 /** Public extension positions for alternate Workspace browsers and shared native rows. */
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { GroupNode, SessionNode, ArchivedFilter, SessionOrderBy } from '../tree.ts'
 import type { RowDragProps } from '../rows/Rows.tsx'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'

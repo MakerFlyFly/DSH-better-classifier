@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fitTagCount, TagLayoutOwner } from '../src/client/tag-layout.ts'
+import { fitTagCount, minimumTagWidth, TagLayoutOwner } from '../src/client/tag-layout.ts'
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren() })
 
@@ -10,15 +10,24 @@ describe('available tag space', () => {
     expect(fitTagCount(97.9, [30, 30, 30], [16], 4)).toBe(2)
     expect(fitTagCount(84, [30, 30, 30], [16], 4)).toBe(2)
     expect(fitTagCount(83.9, [30, 30, 30], [16], 4)).toBe(1)
-    expect(fitTagCount(49.9, [30, 30, 30], [16], 4)).toBe(0)
+    expect(fitTagCount(49.9, [30, 30, 30], [16], 4)).toBe(1)
     expect(fitTagCount(0, [], [], 4)).toBe(0)
     expect(fitTagCount(15, [15], [16], 4)).toBe(1)
+    expect(fitTagCount(5, [15], [16], 4)).toBe(1)
+    expect(fitTagCount(5, [15, 30], [16], 4)).toBe(1)
   })
 
   it('accounts for the +10 to +9 width transition and preserves assignment order', () => {
     expect(fitTagCount(32, Array<number>(11).fill(4), [16, 24], 4)).toBe(2)
-    expect(fitTagCount(60, [88, 12, 12], [16], 4)).toBe(0)
+    expect(fitTagCount(60, [88, 12, 12], [16], 4)).toBe(1)
     expect(fitTagCount(110, [88, 12, 12], [16], 4)).toBe(1)
+  })
+
+  it('reserves the first tag, adding the indicator only when more tags exist', () => {
+    expect(minimumTagWidth([], [16], 4)).toBe(0)
+    expect(minimumTagWidth([22], [16], 4)).toBe(22)
+    expect(minimumTagWidth([22, 30], [16], 4)).toBe(42)
+    expect(minimumTagWidth(Array<number>(11).fill(4), [16, 24], 4)).toBe(32)
   })
 
   it('measures resize and font changes, transfers hidden focus and releases every observer on unload', () => {
@@ -51,7 +60,7 @@ describe('available tag space', () => {
     owner.attach('row', element)
     expect(watched.size).toBe(5)
     flush()
-    expect(owner.values.getSnapshot().row).toEqual({ count: 3, minimum: 16 })
+    expect(owner.values.getSnapshot().row).toEqual({ count: 3, minimum: 50 })
     element.querySelector<HTMLButtonElement>('[data-tag-index]')!.focus()
     width = 70
     resized(); flush()

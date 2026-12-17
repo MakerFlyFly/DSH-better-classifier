@@ -1,6 +1,6 @@
 /** Tag association, selection and definition pages share one uncommitted editor draft. */
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Button, HoverCard, IconCloseOutlineRegular, Input, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, HoverCard, IconCloseOutlineRegular, Input, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ClassifierCommand, ClassifierState, Tag } from '../types.ts'
 import { entityKey } from '../domain/model.ts'
 import type { EditorProps } from './contract.ts'
@@ -8,6 +8,7 @@ import type { Editor } from './controller.ts'
 import type { ClassifierKey } from './locales.ts'
 import { tagColors } from './tag-colors.ts'
 import { createTagDraft, stageTagDraft, tagDraftCommands } from './tag-draft.ts'
+import { newId } from './random-id.ts'
 import css from './classifier.module.css'
 
 const COLORS = ['#4D6BFE', '#0E7490', '#0F766E', '#15803D', '#A16207', '#C2410C', '#B91C1C', '#BE185D', '#7E22CE', '#475569']
@@ -47,7 +48,7 @@ export function TagEditorDialog(props: EditorProps & { editor: TagEditor; state:
   }
   const define = (tag: Tag | null): void => {
     const key = tag?.id ?? '$new'
-    setFields(current => ({ ...current, [key]: current[key] ?? { id: tag?.id ?? crypto.randomUUID(), name: tag?.name ?? '', color: tag?.color ?? COLORS[0]!, creating: tag === null } }))
+    setFields(current => ({ ...current, [key]: current[key] ?? { id: tag?.id ?? newId(), name: tag?.name ?? '', color: tag?.color ?? COLORS[0]!, creating: tag === null } }))
     navigate({ kind: 'definition', key })
   }
   const editField = (change: Partial<Pick<Fields, 'name' | 'color'>>): void => {

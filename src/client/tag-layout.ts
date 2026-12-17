@@ -10,9 +10,11 @@ export interface TagLayout { count: number; minimum: number }
  * @param widths - capped tag border-box widths in assignment order.
  * @param counters - indicator widths indexed by the number of decimal digits minus one.
  * @param gap - spacing between tags and before the overflow indicator.
- * @returns how many leading tags can be shown without truncating a neighboring cell.
+ * @returns how many leading tags can be shown without truncating a neighboring cell; at least
+ * one tag is always returned when `widths` is non-empty.
  */
 export function fitTagCount(available: number, widths: readonly number[], counters: readonly number[], gap: number): number {
+  if (!widths.length) return 0
   const total = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, widths.length - 1) * gap
   if (total <= available) return widths.length
   let prefix = 0, count = 0
@@ -21,7 +23,22 @@ export function fitTagCount(available: number, widths: readonly number[], counte
     const counter = counters[String(widths.length - index - 1).length - 1]!
     if (prefix + gap + counter <= available) count = index + 1
   }
-  return count
+  return Math.max(1, count)
+}
+
+/**
+ * Minimum group width that keeps the first tag visible: the tag itself when alone,
+ * otherwise the first tag plus its overflow indicator.
+ * @param widths - capped tag border-box widths in assignment order.
+ * @param counters - indicator widths indexed by the number of decimal digits minus one.
+ * @param gap - spacing between tags and before the overflow indicator.
+ * @returns the smallest width the group may occupy, or zero without tags.
+ */
+export function minimumTagWidth(widths: readonly number[], counters: readonly number[], gap: number): number {
+  if (!widths.length) return 0
+  if (widths.length === 1) return widths[0]!
+  const counter = counters[String(widths.length - 1).length - 1] ?? counters.at(-1) ?? 0
+  return widths[0]! + gap + counter
 }
 
 /** One plugin-owned observer; React components only register their committed measurement elements. */
@@ -79,8 +96,7 @@ export class TagLayoutOwner {
     if (!widths.length || !counters.length) return
     const gap = parseFloat(getComputedStyle(element).columnGap)
     const width = element.getBoundingClientRect().width
-    const total = widths.reduce((sum, value) => sum + value, 0) + (widths.length - 1) * gap
-    const next = { count: fitTagCount(width, widths, counters, gap), minimum: Math.min(total, counters.at(-1)!) }
+    const next = { count: fitTagCount(width, widths, counters, gap), minimum: minimumTagWidth(widths, counters, gap) }
     const previous = this.values.getSnapshot()[key]
     if (previous?.count === next.count && previous.minimum === next.minimum) return
     const active = element.ownerDocument.activeElement

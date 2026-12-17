@@ -1,12 +1,13 @@
 /** Tree-shaped classifier projection using the native Workspace and Session row factories. */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, DragEvent, ReactNode } from 'react'
-import { HoverCard, HoverCardGroup, IconFolderCloseRegular, IconFolderOpenRegular, IconTriangleRightFillRegular, IconLoadingOutlineRegular as Spinner, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { HoverCard, HoverCardGroup, IconFolderCloseRegular, IconFolderOpenRegular, IconTriangleRightFillRegular, IconLoadingOutlineRegular as Spinner, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ClassifierState, ContainerRef, EntityRef } from '../types.ts'
 import { ancestorsOf, entityKey, reduceMutation } from '../domain/model.ts'
 import { buildTree, candidateSessions, projectSearch } from '../domain/tree.ts'
 import type { ClassifierTree, TreeNode } from '../domain/tree.ts'
+import { pageContainer, pageVisibility, SESSION_PAGE_SIZE } from './session-page.ts'
 import type { TreeProps } from './contract.ts'
 import { TagBadges } from './Tags.tsx'
 import css from './classifier.module.css'
@@ -65,6 +66,8 @@ function LoadedTree(props: TreeProps & { state: ClassifierState; phase: string }
   const [retry, setRetry] = useState(0)
   const [drop, setDrop] = useState<DropTarget | null>(null)
   const [searchExpansion, setSearchExpansion] = useState<{ key: string; values: Record<string, boolean> }>({ key: '', values: {} })
+  // Per-container render watermarks. Data is always complete in `tree`; this only hides rows.
+  const [watermarks, setWatermarks] = useState<Record<string, number>>({})
   const tree = useMemo(() => buildTree(state, props.workspaces.map(project => ({ id: project.workspaceId, title: project.title, sessionIds: [...project.sessionIds] })), props.sessionRows, props.orderBy), [state, props.workspaces, props.sessionRows, props.orderBy])
   const candidates = candidateSessions(state, tree, { query: props.query })
   const searchKey = JSON.stringify([props.query, [...candidates].sort(), state.revision, retry])
@@ -86,6 +89,7 @@ function LoadedTree(props: TreeProps & { state: ClassifierState; phase: string }
   const currentContent = content.key === searchKey ? content : { status: 'loading', items: [], hasMore: false }
   const search = projectSearch(state, tree, { query: props.query, content: currentContent.items, contentHasMore: currentContent.hasMore, limit: props.resultLimit })
   const sessions = new Map(props.sessionRows.map(row => [row.id as string, row]))
+  const visible = pageVisibility(sessions, props.currentId, props.revealSessionId)
   const workspaces = new Map(props.workspaces.map(project => [project.workspaceId as string, project]))
   const currentPath = props.currentId && tree.nodes.has('session:' + props.currentId) ? ancestorsOf(state, tree.catalog, { kind: 'session', id: props.currentId }, tree.lookup).map(entityKey) : []
   const disabled = props.phase !== 'ready' || interaction.busy
@@ -143,7 +147,20 @@ function LoadedTree(props: TreeProps & { state: ClassifierState; phase: string }
     const browseChildren = browsing || (search.matches.has(key) && isExpanded)
     const native = node.ref.kind === 'session' ? sessions.get(node.ref.id) : undefined
     const project = node.ref.kind === 'project' ? workspaces.get(node.ref.id) : undefined
-    const descendants = isExpanded ? node.children.map(child => renderNode(child, browseChildren)) : null
+    // Paging is a render concern only: folders and search results are never truncated.
+    const paged = isExpanded && !search.active
+      ? pageContainer(node.children, tree, sessions, watermarks[key] ?? SESSION_PAGE_SIZE, visible)
+      : null
+    const childrenKeys = paged?.keys ?? node.children
+    const descendants = isExpanded ? <>
+      {childrenKeys.map(child => renderNode(child, browseChildren))}
+      {paged && paged.hidden > 0 && <div role="none" className={css.moreRows}>
+        <button type="button" className={css.textButton} data-classifier-more={key}
+          onClick={() => setWatermarks(current => ({ ...current, [key]: (current[key] ?? SESSION_PAGE_SIZE) + SESSION_PAGE_SIZE }))}>
+          {t('moreRows', { n: paged.hidden })}
+        </button>
+      </div>}
+    </> : null
     return <div key={key} role="none">
       <div className={[css.row, drop?.key === key ? css['drop' + drop.placement] : '', search.active && !browsing && !search.matches.has(key) ? css.context : ''].join(' ')}
         data-classifier-key={key} style={{ '--dsh-workspace-indent': Math.min(node.depth + (node.ref.kind === 'session' && node.parent.kind === 'root' ? 1 : 0), 6) * 12 + 'px' } as CSSProperties}
@@ -173,6 +190,10 @@ function LoadedTree(props: TreeProps & { state: ClassifierState; phase: string }
   const ungrouped = tree.roots.filter(key => tree.nodes.get(key)!.ref.kind === 'session')
   const ungroupedVisible = ungrouped.filter(key => !search.active || search.visible.has(key))
   const ungroupedExpanded = search.active ? (searchExpansion.values.ungrouped ?? true) : (preferences.expanded.ungrouped ?? true)
+  const ungroupedPaged = ungroupedExpanded && !search.active
+    ? pageContainer(ungrouped, tree, sessions, watermarks.ungrouped ?? SESSION_PAGE_SIZE, visible)
+    : null
+  const ungroupedRows = ungroupedPaged?.keys ?? ungroupedVisible
   const rendered = tree.roots.filter(key => tree.nodes.get(key)!.ref.kind !== 'session').map(key => renderNode(key))
   if (ungroupedVisible.length) rendered.push(<div key="ungrouped" role="none">
     {props.renderFactorySlot('betterClassifier.projectRow', {
@@ -184,7 +205,15 @@ function LoadedTree(props: TreeProps & { state: ClassifierState; phase: string }
         else props.actions.expand('ungrouped', !ungroupedExpanded)
       }, onCreate: () => {},
     })}
-    {ungroupedExpanded && <div role="group">{ungroupedVisible.map(key => renderNode(key))}</div>}
+    {ungroupedExpanded && <div role="group">
+      {ungroupedRows.map(key => renderNode(key))}
+      {ungroupedPaged && ungroupedPaged.hidden > 0 && <div role="none" className={css.moreRows}>
+        <button type="button" className={css.textButton} data-classifier-more="ungrouped"
+          onClick={() => setWatermarks(current => ({ ...current, ungrouped: (current.ungrouped ?? SESSION_PAGE_SIZE) + SESSION_PAGE_SIZE }))}>
+          {t('moreRows', { n: ungroupedPaged.hidden })}
+        </button>
+      </div>}
+    </div>}
   </div>)
   return <div className={css.treeContents}>
     {props.phase !== 'ready' && <div className={css.warning} role="status">{t(props.phase === 'error' ? 'loadFailed' : 'offline')} <button className={css.textButton} onClick={() => { void props.refresh() }}>{t('retry')}</button></div>}

@@ -6,7 +6,7 @@
     <a href="https://www.npmjs.com/package/dsh-better-classifier"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-better-classifier" /></a>
     <a href="https://github.com/MakerFlyFly/DSH-better-classifier/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MakerFlyFly/DSH-better-classifier/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
     <a href="https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/license-MIT-blue" /></a>
-    <a href="https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/compatibility.json"><img alt="兼容 DSH 版本：0.2.2-rc.2" src="https://img.shields.io/badge/DSH-0.2.2--rc.2-4d6bfe" /></a>
+    <a href="https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/compatibility.json"><img alt="兼容 DSH 版本：0.3.0-rc.2" src="https://img.shields.io/badge/DSH-0.3.0--rc.2-4d6bfe" /></a>
   </p>
 </div>
 
@@ -23,12 +23,12 @@
 
 ## 快速安装
 
-**要求原版 DSH `0.2.2-rc.2` 和 Node.js `>=24.9.0`。** 插件 `0.2.2` 已在 Windows x64 验证，其他 DSH 版本和平台尚未验证。详见[验证记录](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/validation.md)。
+**要求原版 DSH `0.3.0-rc.2` 和 Node.js `>=24.9.0`。** 插件 `0.2.6` 已在 Windows x64 验证，其他 DSH 版本和平台尚未验证。详见[验证记录](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/validation.md)。
 
 先用 `dsh --version` 确认宿主版本，再安装：
 
 ```powershell
-dsh plugin --profile web add dsh-better-classifier@0.2.2
+dsh plugin --profile web add dsh-better-classifier@0.2.6
 ```
 
 **安装后重启 DSH，并刷新浏览器页面。** 如果 DSH 尚未运行，可用 `dsh web --no-open` 启动 Web 界面。安装命令使用 `web` profile；使用其他 profile 时，请替换对应名称。
@@ -101,7 +101,7 @@ Git 仓库提供源码，从本地源码安装前需完成下方开发构建。�
 <details>
 <summary><strong>从依赖补丁的 0.1.x 升级</strong></summary>
 
-先备份数据，再使用相同的 DSH 数据目录和 profile，将 `0.2.2` 安装到原版 DSH `0.2.2-rc.2`。`0.1.x` 依赖自定义宿主补丁，`0.2.x` 已无需该补丁。不要在包含其他改动的源码工作区盲目反向应用旧补丁。
+先备份数据，再使用相同的 DSH 数据目录和 profile，将 `0.2.6` 安装到原版 DSH `0.3.0-rc.2`。`0.1.x` 依赖自定义宿主补丁，`0.2.x` 已无需该补丁。不要在包含其他改动的源码工作区盲目反向应用旧补丁。
 
 `0.1.x` 与 `0.2.x` 沿用 `better_classifier` 第 1 版存储格式，文件夹、标签、归属、顺序和修订号无需迁移。浏览器展开偏好的键保持不变；旧的标签隐藏和独立筛选偏好继续忽略。
 
@@ -167,7 +167,7 @@ pnpm dev --fixture
 
 安装包与源码 ZIP 输出到 `dist/`。源码打包遵守根目录及嵌套忽略规则，解压后没有 `.git` 也可构建。本地 profile、会话、凭据、缓存、日志和开发记录不进入安装包或源码包；公开截图使用演示数据。
 
-详见[验证记录](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/validation.md)与[发布流程](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/release.md)。
+详见[验证记录](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/validation.md)与[发布流程](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/release.md)。
 
 </details>
 
@@ -182,6 +182,6 @@ pnpm dev --fixture
 
 ## 反馈与许可证
 
-[反馈问题](https://github.com/MakerFlyFly/DSH-better-classifier/issues) · [更新日志](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/CHANGELOG.md) · [验证记录](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/validation.md) · [分发状态](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/distribution.md)
+[反馈问题](https://github.com/MakerFlyFly/DSH-better-classifier/issues) · [更新日志](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/CHANGELOG.md) · [验证记录](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/validation.md) · [分发状态](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/distribution.md)
 
 [MIT](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/LICENSE)。界面适配代码基于 MIT 许可的 DeepSeek Harness，见[第三方许可说明](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/THIRD_PARTY_NOTICES.md)。

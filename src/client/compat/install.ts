@@ -1,7 +1,7 @@
 /** Version-pinned adapter over the public Slot registry. Native callbacks keep their original owner. */
 import type { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
+import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
 import { SessionRowFactory, ProjectRowFactory } from './rows/RowFactories.tsx'
@@ -32,7 +32,7 @@ function mount(ctx: Context, native: StoredEntry, shared: WorkspaceBrowserInject
   }
   const dispose = ctx.effect(function* () {
     const browserView = createSnapshotStore(true)
-    const inject = (): WorkspaceBrowserInjected => ({ ...shared, hooks: { ...shared.hooks, browserView } })
+    const inject = (): WorkspaceBrowserInjected => ({ ...shared, hooks: { ...shared.hooks, browserView, contextMenuTarget: ctx.contextMenus.active } })
     yield ctx.slots.register({ name: 'sidebar.workspaces', priority: -100, locale: 'workspace',
       store: native.store as WorkspaceViewStoreHandle, inject,
       children: {
@@ -86,7 +86,7 @@ export function installStockBrowser(ctx: Context) {
       const native = nativeOwner()
       if (!native) { await retire(); setPhase('waiting'); return }
       preflight()
-      if (!native.store || !native.inject) throw new Error('Unsupported DSH workspace registration; requires stock DSH 0.2.2-rc.2')
+      if (!native.store || !native.inject) throw new Error('Unsupported DSH workspace registration; requires stock DSH 0.3.0-rc.2')
       if (running?.owner !== native) {
         const shared = native.inject() as unknown as WorkspaceBrowserInjected
         if (!shared.hooks?.workspaceActionRequest || !shared.hooks.workspaceShortcuts || !shared.requestSessionRename) throw new Error('DSH workspace action contract is unavailable')

@@ -37,6 +37,8 @@
 .empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 28px 15px; text-align: center; color: var(--dsw-alias-label-secondary); font-size: 12px; }
 .warning, .searchState { padding: 8px 12px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.5; }
 .searchState { display: flex; gap: 6px; align-items: center; }
+.moreRows { display: flex; padding-inline-start: calc(var(--dsh-sidebar-row-padding, 10px) + var(--dsh-workspace-indent, 0px) + 16px); }
+.moreRows .textButton { font-size: 12px; color: var(--dsw-alias-label-secondary); }
 .rootDrop { margin: 8px; padding: 14px; text-align: center; border: 1px dashed var(--dsw-alias-label-secondary); border-radius: var(--dsw-radius-md); }
 .editor { width: min(480px, calc(100vw - 32px)); }
 .form { display: flex; flex-direction: column; gap: 16px; max-height: min(65vh, 560px); overflow-y: auto; padding: 2px; font-size: 13px; }

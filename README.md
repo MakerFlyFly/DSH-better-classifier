@@ -6,7 +6,7 @@
     <a href="https://www.npmjs.com/package/dsh-better-classifier"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-better-classifier" /></a>
     <a href="https://github.com/MakerFlyFly/DSH-better-classifier/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MakerFlyFly/DSH-better-classifier/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
     <a href="https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue" /></a>
-    <a href="https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/compatibility.json"><img alt="Supported DSH version: 0.2.2-rc.2" src="https://img.shields.io/badge/DSH-0.2.2--rc.2-4d6bfe" /></a>
+    <a href="https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/compatibility.json"><img alt="Supported DSH version: 0.3.0-rc.2" src="https://img.shields.io/badge/DSH-0.3.0--rc.2-4d6bfe" /></a>
   </p>
 </div>
 
@@ -22,12 +22,12 @@
 
 ## Quick start
 
-**Requires stock DSH `0.2.2-rc.2` and Node.js `>=24.9.0`.** Version `0.2.2` has been validated on Windows x64. Other DSH versions and platforms have not been verified. See the [validation record](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/validation.md).
+**Requires stock DSH `0.3.0-rc.2` and Node.js `>=24.9.0`.** Version `0.2.6` has been validated on Windows x64. Other DSH versions and platforms have not been verified. See the [validation record](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/validation.md).
 
 Check your host version with `dsh --version`, then install:
 
 ```sh
-dsh plugin --profile web add dsh-better-classifier@0.2.2
+dsh plugin --profile web add dsh-better-classifier@0.2.6
 ```
 
 **Restart DSH and refresh its browser tab.** If DSH is not running, start the Web interface with `dsh web --no-open`. The install command targets the `web` profile; replace that name if you use a different profile.
@@ -100,7 +100,7 @@ The Git repository contains source code. Follow the development build below befo
 <details>
 <summary><strong>Upgrade from the patched 0.1.x releases</strong></summary>
 
-Back up your data, then install `0.2.2` into stock DSH `0.2.2-rc.2`, using the same DSH data directory and profile. Version `0.1.x` required a custom host patch; `0.2.x` does not. Do not reverse-apply an old patch over a source checkout containing unrelated edits.
+Back up your data, then install `0.2.6` into stock DSH `0.3.0-rc.2`, using the same DSH data directory and profile. Version `0.1.x` required a custom host patch; `0.2.x` does not. Do not reverse-apply an old patch over a source checkout containing unrelated edits.
 
 Versions `0.1.x` and `0.2.x` use the same version-1 `better_classifier` storage format. Folders, tags, placements, ordering, and revisions need no migration. The browser expansion key is unchanged; old tag-visibility and standalone-filter preferences remain ignored.
 
@@ -166,7 +166,7 @@ For browser lifecycle checks, stop after seeding and run `pnpm dev --installed -
 
 The tarball and source ZIP are written to `dist/`. Source archives respect root and nested ignore rules and can be built without `.git`. Local profiles, sessions, credentials, caches, logs, and work records are excluded. Public screenshots use demonstration data.
 
-See the [validation record](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/validation.md) and [release process](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/release.md).
+See the [validation record](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/validation.md) and [release process](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/release.md).
 
 </details>
 
@@ -181,6 +181,6 @@ The adapter shadows the public `sidebar.workspaces` registration and reuses nati
 
 ## Feedback and license
 
-[Report an issue](https://github.com/MakerFlyFly/DSH-better-classifier/issues) · [Changelog](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/CHANGELOG.md) · [Validation](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/docs/validation.md) · [Distribution status](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/distribution.md)
+[Report an issue](https://github.com/MakerFlyFly/DSH-better-classifier/issues) · [Changelog](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/CHANGELOG.md) · [Validation](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/validation.md) · [Distribution status](https://github.com/MakerFlyFly/DSH-better-classifier/blob/main/docs/distribution.md)
 
 [MIT](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/LICENSE). The UI adapter derives from MIT-licensed DeepSeek Harness; see [third-party notices](https://github.com/MakerFlyFly/DSH-better-classifier/blob/v0.2.2/THIRD_PARTY_NOTICES.md).

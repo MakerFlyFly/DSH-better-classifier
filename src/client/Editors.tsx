@@ -1,11 +1,12 @@
 /** Frame-wide editors remain mounted independently from row menus. */
 import { useMemo, useState } from 'react'
-import { Button, Input, Menu, Modal, Toast } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, Menu, Modal, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ClassifierCommand, ClassifierState, ContainerRef, EntityRef } from '../types.ts'
 import { ancestorsOf, entityKey, reduceMutation } from '../domain/model.ts'
 import type { EditorProps } from './contract.ts'
 import type { Editor } from './controller.ts'
 import { TagEditorDialog } from './TagEditor.tsx'
+import { newId } from './random-id.ts'
 import css from './classifier.module.css'
 
 /** Root overlay owns both mutation errors and dialogs. */
@@ -51,7 +52,7 @@ function FolderEditorDialog(props: EditorProps & { editor: Exclude<Editor, null 
   const conflict = interaction.notice === 'conflict'
   const submit = (): void => {
     let commands: ClassifierCommand[]
-    if (editor.kind === 'folder.create') commands = [{ kind: 'folder.create', id: crypto.randomUUID(), name, scope: editor.scope, parentId: editor.parentId }]
+    if (editor.kind === 'folder.create') commands = [{ kind: 'folder.create', id: newId(), name, scope: editor.scope, parentId: editor.parentId }]
     else if (editor.kind === 'folder.rename') commands = [{ kind: 'folder.rename', id: editor.id, name }]
     else if (editor.kind === 'folder.delete') commands = [{ kind: 'folder.delete', id: editor.id }]
     else { if (!destination) return; commands = [{ kind: 'entities.move', targets, destination }] }

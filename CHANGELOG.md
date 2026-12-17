@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.6 — paged session rows
+
+- Restores default pagination to the classifier tree: each folder, project and the ungrouped group shows the first 10 sessions with a "Show N more conversations" control. Only session rows are paged; folder skeletons, current/revealed sessions and near-top attention rows stay visible, and search is unaffected. This is a render-only bound — the full session set remains in the browser store, so expanding reveals rows immediately with no extra fetch.
+
+
+## 0.2.4 — DSH 0.3.0-rc.2 support
+
+- Adapts the client adapter to stock DSH `0.3.0-rc.2`: `SessionStatusSnapshot` now comes from `@deepseek-ai/dsh-client-ui-session-status/client`; `contextMenu.button` takes `size: 'row'` instead of a caller `className`; the completion label uses `status.unread`; the adapter injects the `contextMenuTarget` hook the copied Workspace browser reads.
+- Imports and browser bundle externals move to the `/client` subpaths of `ui-primitives`, `ui-slots` and the other client-only packages, whose package roots are Host no-ops in DSH 0.3.
+- Keeps the first tag visible at narrow widths: one tag always renders, and multiple tags reserve the first tag plus their overflow indicator instead of collapsing to a lone `+N`.
+- Adds a secure-context-independent UUID v4 fallback for the folder and tag editors: `crypto.randomUUID` is unavailable on plain-HTTP LAN origins.
+- Raises `engines.dsh` to `^0.3.0-rc.2`, matches peer and dev dependencies, and updates the compatibility record, README badges and CI target.
+- Verified on Windows x64 with Node 24.23.0 and stock DSH 0.3.0-rc.2: 108 of 109 tests pass (the remaining real-CLI loader test does not complete in this environment), and the installed sidebar creates folders, tags and persists them.
+
+
 ## 0.2.2 — 2026-11-22
 
 - Updates the npm README with the clearer bilingual layout and an English screenshot captured from the real plugin; the Chinese README keeps its Chinese screenshot.
